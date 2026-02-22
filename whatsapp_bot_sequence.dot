@@ -1,0 +1,21 @@
+digraph WhatsAppBotSequence {
+    rankdir=LR;
+    User [shape=box];
+    WhatsApp [shape=box];
+    Twilio [shape=box];
+    FlaskApp [shape=box];
+    DB [shape=box];
+    Scheduler [shape=box];
+
+    User -> WhatsApp [label="Send message (REMINDME 1)"];
+    WhatsApp -> Twilio [label="Forward message"];
+    Twilio -> FlaskApp [label="POST /whatsapp/inbound"];
+    FlaskApp -> DB [label="Update user, queue notification"];
+    FlaskApp -> Twilio [label="Respond with TwiML"];
+    Twilio -> User [label="Send response"];
+
+    Scheduler -> DB [label="Fetch due notifications"];
+    Scheduler -> Twilio [label="Send WhatsApp message"];
+    Twilio -> User [label="Deliver notification"];
+    Scheduler -> DB [label="Mark notification sent/failed"];
+}
